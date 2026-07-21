@@ -32,7 +32,7 @@ public partial class Chat : IAsyncDisposable
     private int? SelectedTeammatePort;
 
 
-    //UI로딩이 완료된 이후 바로 호출되는 함수 언리얼 BeginPlay와 같음
+    //UI로딩이 완료된 이후 바로 호출되는 함수 유니티 BeginPlay와 같음
     protected override void OnInitialized()
     {
         //컴퓨터마다 등록되는게 달라서 +=로 하면 두번 등록될수있음
