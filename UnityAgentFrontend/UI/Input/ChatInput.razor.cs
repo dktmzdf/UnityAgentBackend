@@ -12,6 +12,12 @@ public partial class ChatInput : JsComponentBase
     
     /// <summary>현재 컨텍스트 토큰 수입니다. TokenMeter에 전달합니다.</summary>
     [Parameter] public long ContextTokens { get; set; }
+
+    /// <summary>응답을 생성 중인지입니다. true면 전송 버튼 자리에 정지 버튼이 나옵니다.</summary>
+    [Parameter] public bool bIsReceiving { get; set; }
+
+    /// <summary>정지 버튼 클릭 콜백입니다.</summary>
+    [Parameter] public EventCallback OnStop { get; set; }
     
     /// <summary>textarea 요소 참조입니다.</summary>
     private ElementReference TextAreaRef;
@@ -145,9 +151,16 @@ public partial class ChatInput : JsComponentBase
     [JSInvokable]
     public void MentionClose() => MenPopup.Close();
 
+    /// <summary>정지 버튼을 눌렀을 때 호출됩니다.</summary>
+    private async Task HandleStop() => await OnStop.InvokeAsync();
+
     /// <summary>폼 제출 시 메시지를 전송합니다.</summary>
     private async Task HandleSubmit()
     {
+        // 생성 중에는 전송 버튼이 정지로 바뀌어 있으므로, Enter 제출도 같이 막습니다.
+        if (bIsReceiving)
+            return;
+
         string Trimmed = InputText.Trim();
         bool bHasImage = ImagePickerRef?.ImageBase64 is not null;
 
