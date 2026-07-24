@@ -9,7 +9,6 @@
 
     <ItemGroup>
       <PackageReference Include="Markdig" Version="1.1.1" />
-      <PackageReference Include="Microsoft.AspNetCore.App.Internal.Assets" Version="11.0.0-preview.6.26359.118" />
     </ItemGroup>
 
     <ItemGroup>
