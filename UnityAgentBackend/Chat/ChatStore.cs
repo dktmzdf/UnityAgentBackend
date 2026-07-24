@@ -13,29 +13,45 @@ public sealed class ChatStore
     
     /// <summary>현재 턴에서 응답 수신이 시작되었는지 여부입니다.</summary>
     /// 현재 답을 하고있나?를 보여주는것 UI에서 사용
+    /// 
     public bool bIsReceiving { get; private set; }
     
-   
+    public bool bIsUserMessage { get; private set; }
+    
     /// <summary>
     /// ChatEvent를 처리하여 UI 메시지를 업데이트합니다.
     /// </summary>
     /// AgentRunner에서 메세지 완료 처리가 끝난후 실행됨
     public void Process(ChatEvent Evt)
     {
+        
+        bIsUserMessage = Evt is ChatEvent.User;
+        
         //사용자가 보넀을때 true로 바뀌게
-        bIsReceiving = Evt is ChatEvent.User;
+        //입력을 보내면 실행을 하겠지
+        if (Evt is ChatEvent.User)
+        {
+            bIsReceiving = true;
+        }
+        //끝났지만 에러났거나 했을때
+        else if (Evt is ChatEvent.Done || Evt is ChatEvent.System || Evt is ChatEvent.Command)
+        {
+            bIsReceiving = false;
+        }
         
         switch (Evt)
         {
             case ChatEvent.User { Content: var Content, ImageMediaType: var MediaType, ImageBase64: var Base64 }:
             {
+                Console.WriteLine("ChatEvent.User");
                 Messages.Add(new ChatUIMessage.User(Content, MediaType, Base64));
-
+                
                 break;
             }
 
             case ChatEvent.Assistant { Content: var Content }:
             {
+                Console.WriteLine("ChatEvent.Assistant");
                 ThinkingComplete();
                 
                 //^1는 가장 뒤를 가르키는 방법임
@@ -56,6 +72,7 @@ public sealed class ChatStore
                 
             case ChatEvent.Thinking { Content: var Content }:
             {
+                Console.WriteLine("ChatEvent.Thinking");
                 //스트리밍이라서 위랑 마찬가지
                 if (Messages.Count > 0 && Messages[^1] is ChatUIMessage.Thinking { bIsCompleted: false })
                 {
@@ -77,6 +94,7 @@ public sealed class ChatStore
             //INput은 어떤 요청인지의 변수
             case ChatEvent.ToolStart { ToolUseId: var ToolUseId, Name: var Name, Input: var Input }:
             {
+                Console.WriteLine("ChatEvent.ToolStart");
                 ThinkingComplete();
 
                 //시작했을땐 결과가 없을테니 빈 문자열 보냄
@@ -95,6 +113,7 @@ public sealed class ChatStore
             //위랑 다른건 결과
             case ChatEvent.ToolEnd { ToolUseId: var EndToolUseId, Name: var Name, Result: var Result }:
             {
+                Console.WriteLine("ChatEvent.ToolEnd");
                 (int ToolIdx, ChatUIMessage.Tool? ToolMsg) = FindPendingTool(EndToolUseId, Name);
 
                 //도구 없다...!
@@ -113,12 +132,14 @@ public sealed class ChatStore
             
             case ChatEvent.System { Content: var Content }:
             {
+                Console.WriteLine("ChatEvent.System");
                 Messages.Add(new ChatUIMessage.System(Content));
                 break;
             }
             
             case ChatEvent.Command { Name: var Name, Argument: var Argument }:
             {
+                Console.WriteLine("ChatEvent.Command");
                 if (Name.Equals("Clear", StringComparison.OrdinalIgnoreCase))
                 {
                     Messages.Clear();
@@ -129,6 +150,7 @@ public sealed class ChatStore
             
             case ChatEvent.Done:
             {
+                Console.WriteLine("ChatEvent.Done");
                 ThinkingComplete();
                 
                 break;

@@ -74,6 +74,7 @@ public sealed class AgentRunner(AgentSession Session, IHostApplicationLifetime L
     
     public async Task CancelCurrentTurn()
     {
+        Console.WriteLine("CancelCurrentTurn called");
         if (Cts is not null)
         {
             await Cts.CancelAsync();
@@ -93,6 +94,7 @@ public sealed class AgentRunner(AgentSession Session, IHostApplicationLifetime L
             {
                 if (Cts is not null)
                 {
+                    Console.WriteLine("1 called");
                     Cts.Cancel();
                     Cts = null;
                 }
@@ -118,13 +120,14 @@ public sealed class AgentRunner(AgentSession Session, IHostApplicationLifetime L
     /// </summary>
     private Task DispatchEventAsync(ChatEvent Evt)
     {
-        //취소 토큰 처리 여기까지 오면 에러가나서 망가졌든 완료되었든 어째든 끝났기에 캔슬도 처리함
-        if(Cts is not null)
-        {
-            Cts.Cancel();
-            Cts = null;
-        }
-        
+        // //취소 토큰 처리 여기까지 오면 에러가나서 망가졌든 완료되었든 어째든 끝났기에 캔슬도 처리함
+        // if(Cts is not null)
+        // {
+        //     Console.WriteLine("2 called");
+        //     Cts.Cancel();
+        //     Cts = null;
+        // }
+        //
         if (OnChatEvent is { } Handler)
             return Handler(Evt);
 

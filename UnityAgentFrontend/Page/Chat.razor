@@ -15,13 +15,14 @@
     }
     else
     {
-        <ChatMessages Messages="AgentRunner.Store.Messages" bIsReceiving="AgentRunner.Store.bIsReceiving" />
+        @* 채팅창의 버블에 해당하는 UI *@
+        <ChatMessages Messages="AgentRunner.Store.Messages" bIsReceiving="AgentRunner.Store.bIsUserMessage" />
         <div class="relative shrink-0">
             @if (PendingPermission is { } PermReq)
             {
                 <PermissionDialog Request="PermReq" OnDecision="HandlePermissionDecision" />
             }
-
+            @* 채팅창의 입력창에 해당하는 UI *@
             <ChatInput OnSend="AgentRunner.EnqueueMessage" ContextTokens="AgentSession.Conversation.ContextTokens"
                        bIsReceiving="AgentRunner.Store.bIsReceiving" OnStop="AgentRunner.CancelCurrentTurn"/>
         </div>
@@ -30,7 +31,7 @@
 else
 {
     @* 팀원 모드 — 채팅 + 입력만 *@
-    <ChatMessages Messages="AgentRunner.Store.Messages" bIsReceiving="AgentRunner.Store.bIsReceiving" />
+    <ChatMessages Messages="AgentRunner.Store.Messages" bIsReceiving="AgentRunner.Store.bIsUserMessage" />
     <div class="relative shrink-0">
         <ChatInput OnSend="AgentRunner.EnqueueMessage" ContextTokens="AgentSession.Conversation.ContextTokens"
                    bIsReceiving="AgentRunner.Store.bIsReceiving" OnStop="AgentRunner.CancelCurrentTurn"/>
