@@ -75,6 +75,7 @@ public partial class Chat : IAsyncDisposable
     private void HandleStop()
     {
         // 의도적 빈 구현입니다. UI 배선만 먼저 해두고 동작은 백엔드 작업에서 연결합니다.
+        AgentRunner.CancelCurrentTurn();
     }
 
     /// <summary>권한 다이얼로그에서 사용자가 결정했을 때 호출됩니다.</summary>

@@ -41,7 +41,7 @@ public sealed class AgentLoop(PromptBuilder PromptBuilder, ToolExecutor ToolExec
             // 스트리밍 응답 수신 및 출력
             ApiStreamSpan ApiStreamSpan = new ApiStreamSpan();
             //UI에 조금씩 조금씩 보이는 방식으로 할려고 CreateStreaming방식을 취함
-            await foreach (RawMessageStreamEvent Event in Auth.Client!.Messages.CreateStreaming(Parameters))
+            await foreach (RawMessageStreamEvent Event in Auth.Client!.Messages.CreateStreaming(Parameters, Ct))
             {
                 
                 if (ApiStreamSpan.Process(Event) is { } Evt)

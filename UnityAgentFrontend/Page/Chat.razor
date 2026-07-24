@@ -23,7 +23,7 @@
             }
 
             <ChatInput OnSend="AgentRunner.EnqueueMessage" ContextTokens="AgentSession.Conversation.ContextTokens"
-                       bIsReceiving="AgentRunner.Store.bIsReceiving" OnStop="HandleStop"/>
+                       bIsReceiving="AgentRunner.Store.bIsReceiving" OnStop="AgentRunner.CancelCurrentTurn"/>
         </div>
     }
 }
@@ -33,6 +33,6 @@ else
     <ChatMessages Messages="AgentRunner.Store.Messages" bIsReceiving="AgentRunner.Store.bIsReceiving" />
     <div class="relative shrink-0">
         <ChatInput OnSend="AgentRunner.EnqueueMessage" ContextTokens="AgentSession.Conversation.ContextTokens"
-                   bIsReceiving="AgentRunner.Store.bIsReceiving" OnStop="HandleStop"/>
+                   bIsReceiving="AgentRunner.Store.bIsReceiving" OnStop="AgentRunner.CancelCurrentTurn"/>
     </div>
 }

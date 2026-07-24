@@ -26,6 +26,9 @@ public sealed class AgentRunner(AgentSession Session, IHostApplicationLifetime L
     /// 가벼운 세마포어
     private readonly SemaphoreSlim Signal = new(0);
     
+    /// <summary>LLM이 처리하는 도중 멈추게 하기 위한 토큰.</summary>
+    private CancellationTokenSource? Cts;
+    
     /// <summary>ChatEvent 발생 시 UI 스레드에서 처리할 이벤트입니다.</summary>
     /// UI 연결 이벤트 UI 로딩 후 Chat.razor의 OnInitialized 함수에서 후킹됨
     /// Unreal에선 이벤트가 두번 등록될수있으므로 event키워드를 뺌
@@ -69,6 +72,15 @@ public sealed class AgentRunner(AgentSession Session, IHostApplicationLifetime L
         Signal.Release();
     }
     
+    public async Task CancelCurrentTurn()
+    {
+        if (Cts is not null)
+        {
+            Cts.Cancel();
+            Cts = null;
+        }
+    }
+    
     /// <summary>
     /// 큐에서 메시지를 하나씩 꺼내 순차적으로 처리합니다.
     /// </summary>
@@ -79,8 +91,16 @@ public sealed class AgentRunner(AgentSession Session, IHostApplicationLifetime L
         {
             try
             {
+                if (Cts is not null)
+                {
+                    Cts.Cancel();
+                    Cts = null;
+                }
+                
+                Cts = new CancellationTokenSource();
+                
                 //처리한다
-                await foreach (ChatEvent Evt in Session.ProcessMessage(Input))
+                await foreach (ChatEvent Evt in Session.ProcessMessage(Input, Cts.Token))
                 {
                     //야호! 다되었다 UI로 보내자
                     await DispatchEventAsync(Evt);
@@ -104,6 +124,14 @@ public sealed class AgentRunner(AgentSession Session, IHostApplicationLifetime L
         // 구독자가 없으면 (UI 미로드 상태) 직접 Store에 누적
         //UI 미로딩이면 일단 저장해놓음 근데 UI 미로딩상태면 일단 끝내야하는거 아닌가...?
         Store.Process(Evt);
+        
+        //취소 토큰 처리 여기까지 오면 에러가나서 망가졌든 완료되었든 어째든 끝났기에 캔슬도 처리함
+        if(Cts is not null)
+        {
+            Cts.Cancel();
+            Cts = null;
+        }
+        
         return Task.CompletedTask;
     }
     
