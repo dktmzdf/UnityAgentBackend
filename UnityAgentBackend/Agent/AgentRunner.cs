@@ -76,7 +76,7 @@ public sealed class AgentRunner(AgentSession Session, IHostApplicationLifetime L
     {
         if (Cts is not null)
         {
-            Cts.Cancel();
+            await Cts.CancelAsync();
             Cts = null;
         }
     }
@@ -118,6 +118,13 @@ public sealed class AgentRunner(AgentSession Session, IHostApplicationLifetime L
     /// </summary>
     private Task DispatchEventAsync(ChatEvent Evt)
     {
+        //취소 토큰 처리 여기까지 오면 에러가나서 망가졌든 완료되었든 어째든 끝났기에 캔슬도 처리함
+        if(Cts is not null)
+        {
+            Cts.Cancel();
+            Cts = null;
+        }
+        
         if (OnChatEvent is { } Handler)
             return Handler(Evt);
 
@@ -125,12 +132,6 @@ public sealed class AgentRunner(AgentSession Session, IHostApplicationLifetime L
         //UI 미로딩이면 일단 저장해놓음 근데 UI 미로딩상태면 일단 끝내야하는거 아닌가...?
         Store.Process(Evt);
         
-        //취소 토큰 처리 여기까지 오면 에러가나서 망가졌든 완료되었든 어째든 끝났기에 캔슬도 처리함
-        if(Cts is not null)
-        {
-            Cts.Cancel();
-            Cts = null;
-        }
         
         return Task.CompletedTask;
     }
