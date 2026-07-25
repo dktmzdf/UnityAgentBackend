@@ -19,7 +19,7 @@ public sealed class ModelSettings(ModelRegistry Registry)
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     
     /// <summary>현재 선택된 모델 정의입니다.</summary>
-    private IModel CurrentModel = new Models.Opus46();
+    private IModel CurrentModel = new Models.Opus48();
     
     /// <summary>확장된 사고 활성화 여부 백킹 필드입니다.</summary>
     private bool ThinkingEnabled = true;

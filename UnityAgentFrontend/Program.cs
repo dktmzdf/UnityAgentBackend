@@ -89,7 +89,7 @@ WebApplication App = Builder.Build();
 
 // ── 어트리뷰트 기반 자동 스캔 ──
 App.Services.GetRequiredService<ToolRegistry>().DiscoverTools(typeof(WebSearch).Assembly);
-App.Services.GetRequiredService<ModelRegistry>().DiscoverModels(typeof(Opus46).Assembly);
+App.Services.GetRequiredService<ModelRegistry>().DiscoverModels(typeof(Opus48).Assembly);
 App.Services.GetRequiredService<CommandRegistry>().DiscoverCommands(typeof(ClearCommand).Assembly);
 
 // ── 스킬 파일시스템 스캔 ──

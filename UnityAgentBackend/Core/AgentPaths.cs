@@ -42,6 +42,7 @@ public static class AgentPaths
         DirectoryInfo? Dir = new(AppContext.BaseDirectory);
         while (Dir is not null)
         {
+            //TODO 버그수정
             FileInfo? UProject = Dir.GetFiles("*.uproject").FirstOrDefault();
             
             if (UProject is not null)
