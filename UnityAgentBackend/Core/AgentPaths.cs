@@ -11,12 +11,12 @@ public static class AgentPaths
     
     // ── 프로젝트 경로 ──
 
-    /// <summary>UE 프로젝트 루트 경로입니다 (.uproject 파일이 위치한 디렉토리).</summary>
+    /// <summary>프로젝트 루트 경로입니다 (파일이 위치한 디렉토리).</summary>
     /// 이 프로젝트에서만 쓰일것같으건 여기에 저장
     public static string RootPath { get; } = string.Empty;
 
-    /// <summary>.uproject 파일 경로입니다.</summary>
-    public static string UProjectPath { get; } = string.Empty;
+    /// <summary>UnityAgentBackendPath.sln 파일 경로입니다.</summary>
+    public static string UnityAgentBackendPath { get; } = string.Empty;
 
     /// <summary>프로젝트 레벨 설정 디렉토리 경로입니다 ({RootPath}/.unityagent).</summary>
     public static string ConfigDir => Path.Combine(RootPath, ".unityagent");
@@ -42,13 +42,12 @@ public static class AgentPaths
         DirectoryInfo? Dir = new(AppContext.BaseDirectory);
         while (Dir is not null)
         {
-            //TODO 버그수정
             FileInfo? UnityAgentBackend = Dir.GetFiles("UnityAgentBackend.sln").FirstOrDefault();
             
             if (UnityAgentBackend is not null)
             {
                 RootPath = Dir.FullName;
-                UProjectPath = UnityAgentBackend.FullName;
+                UnityAgentBackendPath = UnityAgentBackend.FullName;
                 
                 return;
             }
