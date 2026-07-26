@@ -43,12 +43,12 @@ public static class AgentPaths
         while (Dir is not null)
         {
             //TODO 버그수정
-            FileInfo? UProject = Dir.GetFiles("*.uproject").FirstOrDefault();
+            FileInfo? UnityAgentBackend = Dir.GetFiles("UnityAgentBackend.sln").FirstOrDefault();
             
-            if (UProject is not null)
+            if (UnityAgentBackend is not null)
             {
                 RootPath = Dir.FullName;
-                UProjectPath = UProject.FullName;
+                UProjectPath = UnityAgentBackend.FullName;
                 
                 return;
             }
