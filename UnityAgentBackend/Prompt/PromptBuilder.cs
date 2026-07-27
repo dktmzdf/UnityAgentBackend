@@ -17,7 +17,7 @@ namespace UnityAgent.Backend.Prompt;
 /// 대부분 클로드 코드에서 시스템 프롬프트를 가져옴
 /// 중요한점: 현시점에선 일반 사용자의 경우에는 프롬프트말고는 LLM을 조작 할 수 있는 방법이 없음. 따라서 우리는 프롬프트를 아주 세심하게 만들어야
 ///  우리가 원하는 결과를 만들수 있을거임
-public sealed class PromptBuilder(ToolRegistry ToolRegistry, ModelSettings ModelSettings, SkillRegistry SkillRegistry)
+public sealed class PromptBuilder(ToolRegistry ToolRegistry, ModelSettings ModelSettings, ModelRegistry ModelRegistry, SkillRegistry SkillRegistry)
 {
     /// <summary>빌더 체인의 각 섹션입니다. 토큰 측정 시 특정 섹션을 제외할 수 있습니다.</summary>
     [Flags]
@@ -58,6 +58,38 @@ public sealed class PromptBuilder(ToolRegistry ToolRegistry, ModelSettings Model
       OutputConfig = ModelSettings.Model != Haiku45.ModelId ? ModelSettings.GetEffort() : null
       
     };
+
+    //응답이 안전분류기에 걸려 거부당헀을때를 대비해 만드는 모델빌드
+    public MessageCreateParams? FallbackBuild(AgentSession Session)
+    {
+      if (ModelSettings.FallbackModel != null)
+      {
+        IModel? FallbackModel = ModelRegistry.FindById(ModelSettings.FallbackModel);
+
+        if (FallbackModel == null)
+        {
+          return new MessageCreateParams
+          {
+            Model = ModelSettings.FallbackModel,
+            MaxTokens = FallbackModel.MaxOutputTokens,
+            CacheControl = new CacheControlEphemeral(),
+            //시스템 메세지코드
+            System = new List<TextBlockParam> {new() {Text = BuildSystemPrompt(Session)}},
+            //세션에서 메세지를 게속 만들어짐
+            //방금 사용자가 물어본 내용까지 포함되어 있음
+            Messages = Session.Conversation.ToAnthropicMessages(),
+            Tools = ToolRegistry.GetAllSchemas().Select(S => (ToolUnion) S).ToList(),
+            //Thinking을 설정안해주면 Thinking이 안옴
+            Thinking = ModelSettings.GetThinking(ModelSettings.FallbackModel),
+            OutputConfig = ModelSettings.FallbackModel != Haiku45.ModelId ? ModelSettings.GetEffort() : null
+          };
+        }
+      }
+
+      return null;
+    }
+    
+    public string? FallbackModel => ModelSettings.FallbackModel;
     
     // ── 시스템 프롬프트 구성 ──
     

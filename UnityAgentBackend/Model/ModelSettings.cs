@@ -42,6 +42,9 @@ public sealed class ModelSettings(ModelRegistry Registry)
 
     /// <summary>컨텍스트 윈도우 크기입니다.</summary>
     public int ContextWindow => CurrentModel.ContextWindow;
+    
+    /// <summary>응답이 안전분류기에 걸려 거부 당했을 경우 실행할 낮은 모델입니다. null인 경우 실행하지 않습니다.</summary>
+    public string? FallbackModel => null;
 
     /// <summary>
     /// 현재 설정에 맞는 ThinkingConfigParam을 반환합니다.

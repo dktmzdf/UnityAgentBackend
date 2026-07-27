@@ -119,6 +119,26 @@ public sealed class AgentLoop(PromptBuilder PromptBuilder, ToolExecutor ToolExec
                     CurrentMessageSpan.AssistantSpans.Add(AssistantSpan);
                     break;
                 }
+                
+                // 대화가 안전 분류기에 걸려 거부당함 낮은 모델로 fallback 실행
+                // case ApiStreamSpan.Result.Refusal { Category: var Category, Explanation: var Explanation }:
+                // {
+                //     // 거절된 Span은 히스토리에 넣지 않습니다. content가 비었거나 부분이라
+                //     // 다음 턴에 그대로 보내면 빈 assistant 메시지로 400이 납니다.
+                //
+                //     // 이미 한 번 폴백했으면 더 시도하지 않습니다.
+                //     if (FallbackModel is not null || Session.ModelSettings.FallbackModelId is not { } Next)
+                //     {
+                //         yield return new ChatEvent.System($"요청이 거절되었습니다. {Explanation ?? Category ?? "사유 미상"}");
+                //         yield return new ChatEvent.Done();
+                //         yield break;
+                //     }
+                //
+                //     FallbackModel = Next;
+                //     yield return new ChatEvent.System($"요청이 거절되어 {Next}로 다시 시도합니다.");
+                //     break;  // while 루프 계속 → 다음 CreateStreaming이 폴백 모델로 나갑니다
+                // }
+
             }
         }
     }

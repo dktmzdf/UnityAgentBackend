@@ -27,6 +27,9 @@ public sealed class ApiStreamSpan
 
         /// <summary>대화가 완료되었습니다.</summary>
         public sealed record EndSpan(AssistantSpan CompletedSpan) : Result;
+        
+        /// <summary>대화가 거절되었습니다.</summary>
+        public sealed record Refusal(AssistantSpan CompletedSpan, string? AgentName, string? Reason) : Result;
     }
     
     /// <summary>현재 진행 중인 블록의 종류와 상태입니다.</summary>
@@ -128,8 +131,11 @@ public sealed class ApiStreamSpan
     private ChatEvent? ProcessMessageDelta(RawMessageDeltaEvent MsgDelta)
     {
         if (MsgDelta.Delta.StopReason is { } Reason)
-        //종료이유를 따로저장
+        {
+            //종료이유를 따로저장
             FinalStopReason = Reason;
+            // MsgDelta.Delta.StopDetails
+        }
 
         return null;
     }
@@ -253,6 +259,15 @@ public sealed class ApiStreamSpan
         // 서버에 문제가 있었으므로 다시 실행
         if (FinalStopReason is StopReason.PauseTurn)
             return new Result.Continue(CompleteSpan);
+
+        if (FinalStopReason is StopReason.Refusal)
+        {
+            //TODO Refusal 구현
+            Console.WriteLine("Refusal!!!!!");
+            return new Result.Refusal(CompleteSpan, "cyber", "테스트 강제 거절");
+            return new Result.Refusal(CompleteSpan, "cyber", "테스트 강제 거절");
+            
+        }
         
         return new Result.EndSpan(CompleteSpan);
     }
