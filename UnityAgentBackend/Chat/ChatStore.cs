@@ -43,7 +43,7 @@ public sealed class ChatStore
         {
             case ChatEvent.User { Content: var Content, ImageMediaType: var MediaType, ImageBase64: var Base64 }:
             {
-                Console.WriteLine("ChatEvent.User");
+                //Console.WriteLine("ChatEvent.User");
                 Messages.Add(new ChatUIMessage.User(Content, MediaType, Base64));
                 
                 break;
@@ -51,7 +51,7 @@ public sealed class ChatStore
 
             case ChatEvent.Assistant { Content: var Content }:
             {
-                Console.WriteLine("ChatEvent.Assistant");
+                //Console.WriteLine("ChatEvent.Assistant");
                 ThinkingComplete();
                 
                 //^1는 가장 뒤를 가르키는 방법임
@@ -72,7 +72,7 @@ public sealed class ChatStore
                 
             case ChatEvent.Thinking { Content: var Content }:
             {
-                Console.WriteLine("ChatEvent.Thinking");
+                //Console.WriteLine("ChatEvent.Thinking");
                 //스트리밍이라서 위랑 마찬가지
                 if (Messages.Count > 0 && Messages[^1] is ChatUIMessage.Thinking { bIsCompleted: false })
                 {
@@ -94,7 +94,7 @@ public sealed class ChatStore
             //INput은 어떤 요청인지의 변수
             case ChatEvent.ToolStart { ToolUseId: var ToolUseId, Name: var Name, Input: var Input }:
             {
-                Console.WriteLine("ChatEvent.ToolStart");
+                //Console.WriteLine("ChatEvent.ToolStart");
                 ThinkingComplete();
 
                 //시작했을땐 결과가 없을테니 빈 문자열 보냄
@@ -113,7 +113,7 @@ public sealed class ChatStore
             //위랑 다른건 결과
             case ChatEvent.ToolEnd { ToolUseId: var EndToolUseId, Name: var Name, Result: var Result }:
             {
-                Console.WriteLine("ChatEvent.ToolEnd");
+                //Console.WriteLine("ChatEvent.ToolEnd");
                 (int ToolIdx, ChatUIMessage.Tool? ToolMsg) = FindPendingTool(EndToolUseId, Name);
 
                 //도구 없다...!
@@ -132,14 +132,14 @@ public sealed class ChatStore
             
             case ChatEvent.System { Content: var Content }:
             {
-                Console.WriteLine("ChatEvent.System");
+                //Console.WriteLine("ChatEvent.System");
                 Messages.Add(new ChatUIMessage.System(Content));
                 break;
             }
             
             case ChatEvent.Command { Name: var Name, Argument: var Argument }:
             {
-                Console.WriteLine("ChatEvent.Command");
+                //Console.WriteLine("ChatEvent.Command");
                 if (Name.Equals("Clear", StringComparison.OrdinalIgnoreCase))
                 {
                     Messages.Clear();
@@ -150,7 +150,7 @@ public sealed class ChatStore
             
             case ChatEvent.Done:
             {
-                Console.WriteLine("ChatEvent.Done");
+                //Console.WriteLine("ChatEvent.Done");
                 ThinkingComplete();
                 
                 break;
