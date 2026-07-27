@@ -103,7 +103,7 @@ public sealed class AgentLoop(PromptBuilder PromptBuilder, ToolExecutor ToolExec
                         
                         // 도구 실행
                         //어떤 도구가 시작헀는지만 판단 및 실행
-                        await foreach (ChatEvent Evt in ToolExecutor.ExecuteAsync(ToolCall, AssistantSpan, Session))
+                        await foreach (ChatEvent Evt in ToolExecutor.ExecuteAsync(ToolCall, AssistantSpan, Session, Ct))
                         {
                             yield return Evt;
                         }
