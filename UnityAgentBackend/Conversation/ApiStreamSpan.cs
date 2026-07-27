@@ -203,7 +203,9 @@ public sealed class ApiStreamSpan
 
             case ActiveBlock.Thinking:
             {
-                if (ThinkingBuffer.Length > 0)
+                // 원래는 Think이 비어있으면 안보이게하고 넘어가게 했으나 Fable의 thinking 블록의 작동방식이 다른 모델과 다르게 되어있어 
+                // 시그니처가 있을경우 일단 표시하게함. 자세한 내용은 Fable5.cs를 참고
+                if (ThinkingBuffer.Length > 0 || ThinkingSignature is not null)
                 {
                     AssistantBlocks.Add(new Block.Thinking(ThinkingBuffer.ToString(), ThinkingSignature));
                     ThinkingBuffer.Clear();

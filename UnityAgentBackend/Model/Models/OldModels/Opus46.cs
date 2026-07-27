@@ -5,7 +5,7 @@ namespace UnityAgent.Backend.Model.Models;
 /// <summary>
 /// Claude Opus 4.6 모델 정의입니다.
 /// </summary>
-[AgentModel(Order = 3, bIsLegacy = true)]
+[AgentModel(Order = 4, bIsLegacy = true)]
 public sealed class Opus46 : IModel
 {
     public const string ModelId = "claude-opus-4-6";

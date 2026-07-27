@@ -65,7 +65,7 @@ public partial class CompactCommand(AuthConfig Auth) : IAgentCommand
         // 양이 많고 요약하는건 상당히 토큰을 많이 쓰기 때문에 성능 높은 모델을 쓴다 
         Message Response = await Auth.Client.Messages.Create(new MessageCreateParams
         {
-            Model = Opus48.ModelId,
+            Model = Opus5.ModelId,
             MaxTokens = 40000,
             System = new List<TextBlockParam>
             {

@@ -22,4 +22,8 @@ public interface IModel
 
     /// <summary>컨텍스트 윈도우 크기입니다.</summary>
     int ContextWindow { get; }
+   
+    /// <summary>안전 분류기 거절 시 대신 시도할 모델 ID입니다. null이면 재시도하지 않습니다.</summary>현
+    /// TODO Fallback 구현해야됨
+    string? FallbackModelId => null;
 }

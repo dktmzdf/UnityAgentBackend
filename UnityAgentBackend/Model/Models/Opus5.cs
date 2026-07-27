@@ -3,16 +3,16 @@ using UnityAgent.Backend.Model.Attributes;
 namespace UnityAgent.Backend.Model.Models;
 
 /// <summary>
-/// Claude Opus 4.8 모델 정의입니다.
+/// Claude Opus 5 모델 정의입니다.
 /// </summary>
-[AgentModel(Order = 0)]
-public class Opus48 : IModel
+[AgentModel(Order = 1)]
+public class Opus5 : IModel
 {
-    public const string ModelId = "claude-opus-4-8";
+    public const string ModelId = "claude-opus-5";
     public string Id => ModelId;
-    public string DisplayName => "Opus 4.8";
+    public string DisplayName => "Opus 5";
     public string Description => "에이전트 구축과 코딩에 최적화된 최고 지능 모델입니다.";
     public int MaxOutputTokens => 128_000;
-    //1000만큼 쓸려면 돈 엄청써야됨;;
+    //실제로는 1M까지 가능하나 비용 문제로 낮춰 구현
     public int ContextWindow => 200_000;
 }

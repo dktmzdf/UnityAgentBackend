@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Anthropic.Models.Messages;
 using UnityAgent.Backend.Core;
+using UnityAgent.Backend.Model.Models;
 
 namespace UnityAgent.Backend.Model;
 
@@ -19,7 +20,7 @@ public sealed class ModelSettings(ModelRegistry Registry)
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     
     /// <summary>현재 선택된 모델 정의입니다.</summary>
-    private IModel CurrentModel = new Models.Opus48();
+    private IModel CurrentModel = new Models.Opus5();
     
     /// <summary>확장된 사고 활성화 여부 백킹 필드입니다.</summary>
     private bool ThinkingEnabled = true;
@@ -42,11 +43,24 @@ public sealed class ModelSettings(ModelRegistry Registry)
     /// <summary>컨텍스트 윈도우 크기입니다.</summary>
     public int ContextWindow => CurrentModel.ContextWindow;
 
-    
     /// <summary>
     /// 현재 설정에 맞는 ThinkingConfigParam을 반환합니다.
     /// </summary>
-    public ThinkingConfigParam GetThinking() => bThinkingEnabled ? new ThinkingConfigAdaptive() : new ThinkingConfigDisabled();
+    public ThinkingConfigParam GetThinking(string ModelId)
+    {
+        if (ModelId == Haiku45.ModelId)
+        {
+            return new ThinkingConfigDisabled();
+        }
+        //Fable5 에선 무조건 켜야됨
+        //Display는 https://platform.claude.com/docs/ko/build-with-claude/thinking#thinking-output-on-claude-fable-5-and-claude-mythos-5 참조
+        if (ModelId == Fable5.ModelId)
+        { 
+            return new ThinkingConfigAdaptive { Display = Display.Summarized };
+        }
+        
+        return bThinkingEnabled ? new ThinkingConfigAdaptive() : new ThinkingConfigDisabled();
+    }
 
     /// <summary>
     /// 현재 설정에 맞는 Effort의 OutputConfig를 반환합니다.

@@ -54,7 +54,7 @@ public sealed class PromptBuilder(ToolRegistry ToolRegistry, ModelSettings Model
       Messages = Session.Conversation.ToAnthropicMessages(),
       Tools = ToolRegistry.GetAllSchemas().Select(S => (ToolUnion)S).ToList(),
       //Thinking을 설정안해주면 Thinking이 안옴
-      Thinking = ModelSettings.Model != Haiku45.ModelId ? ModelSettings.GetThinking() : null,
+      Thinking = ModelSettings.GetThinking(ModelSettings.Model),
       OutputConfig = ModelSettings.Model != Haiku45.ModelId ? ModelSettings.GetEffort() : null
       
     };
