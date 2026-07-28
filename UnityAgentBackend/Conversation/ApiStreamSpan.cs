@@ -137,10 +137,10 @@ public sealed class ApiStreamSpan
         {
             //종료이유를 따로저장
             FinalStopReason = Reason;
-            // if (MsgDelta.Delta.StopDetails is RefusalStopDetails)
-            // {
-            //     RefusalStopDetails? deltaStopDetails = MsgDelta.Delta.StopDetails;
-            // }
+            if (MsgDelta.Delta.StopDetails is RefusalStopDetails)
+            {
+                RefusalStopDetails = MsgDelta.Delta.StopDetails;
+            }
         }
 
         return null;
@@ -268,7 +268,8 @@ public sealed class ApiStreamSpan
         
         if (FinalStopReason is StopReason.Refusal)
         {
-            return new Result.Refusal(CompleteSpan, RefusalStopDetails?.Category?.ToString(), RefusalStopDetails?.Explanation);
+            if(RefusalStopDetails != null) return new Result.Refusal(CompleteSpan, RefusalStopDetails?.Category?.ToString(), RefusalStopDetails?.Explanation);
+            else return new Result.Refusal(CompleteSpan, "Unknown", "알 수 없는 거절 사유");
             // return new Result.Refusal(CompleteSpan, "cyber", "테스트 강제 거절");
         }
         
