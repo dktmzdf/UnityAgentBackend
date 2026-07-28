@@ -110,6 +110,7 @@ public static class ChatApi
         ChatEvent.ToolEnd E => new { type = "tool_end", id = E.ToolUseId, name = E.Name, result = E.Result },
         ChatEvent.ToolPermissionRequest E => new { type = "permission", id = E.ToolUseId, name = E.ToolName, input = E.InputJson },
         ChatEvent.System E => new { type = "system", text = E.Content },
+        ChatEvent.Fallback E => new { type = "fallback", text = E.Content },
         ChatEvent.Done => new { type = "done" },
 
         // User 이벤트는 유니티가 자기 입력을 이미 화면에 그렸으므로 되돌려 보내지 않는다.

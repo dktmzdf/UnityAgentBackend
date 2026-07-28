@@ -38,6 +38,10 @@ public abstract record ChatEvent
     /// <summary>커맨드 메시지입니다.</summary>
     /// 요걸로 ChatStore 및 ChatUIMessage를 조작
     public sealed record Command(string Name, string Argument) : ChatEvent;
+    
+    /// <summary>폴백 메시지입니다.</summary>
+    /// Fallback 시도시 보여주는 메세지 System과 다른 이유는 멈춤 버튼을 활성화하기 위해 따로해줌... 리팩토링 대상
+    public sealed record Fallback(string Content) : ChatEvent;
 
     /// <summary>스트림 종료입니다.</summary>
     public sealed record Done : ChatEvent;

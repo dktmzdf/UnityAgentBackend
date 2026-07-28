@@ -148,7 +148,7 @@ public sealed class AgentLoop(PromptBuilder PromptBuilder, ToolExecutor ToolExec
                     
                     IsFallback = true;
                     
-                    yield return new ChatEvent.System($"요청이 거절되어 {PromptBuilder.FallbackModel}로 다시 시도합니다.");
+                    yield return new ChatEvent.Fallback($"요청이 거절되어 {PromptBuilder.FallbackModel}로 다시 시도합니다.");
                     break;  // while 루프 계속 → 다음 CreateStreaming이 폴백 모델로 나갑니다
                 }
 

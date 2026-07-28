@@ -29,7 +29,7 @@ public sealed class ChatStore
         
         //사용자가 보넀을때 true로 바뀌게
         //입력을 보내면 실행을 하겠지
-        if (Evt is ChatEvent.User)
+        if (Evt is ChatEvent.User || Evt is ChatEvent.Fallback)
         {
             bIsReceiving = true;
         }
@@ -145,6 +145,13 @@ public sealed class ChatStore
                     Messages.Clear();
                 }
                 
+                break;
+            }
+            
+            case ChatEvent.Fallback { Content: var Content }:
+            {
+                //Console.WriteLine("ChatEvent.System");
+                Messages.Add(new ChatUIMessage.Fallback(Content));
                 break;
             }
             
