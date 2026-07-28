@@ -68,7 +68,6 @@ public partial class Chat : IAsyncDisposable
     ///
     /// 아직 실제 중단은 하지 않습니다 — 뇌에 턴 취소 수단이 없기 때문입니다
     /// (AgentRunner.DrainQueue가 Session.ProcessMessage를 CancellationToken 없이 돌립니다).
-    /// TODO(백엔드 작업): AgentRunner에 턴별 CancellationTokenSource를 두고 여기서
     ///   AgentRunner.CancelCurrentTurn()을 호출합니다. 취소 후에는 대화 히스토리 정리가
     ///   함께 필요합니다(tool_use에 짝 없는 tool_result / assistant 없는 user 턴).
     /// </summary>
