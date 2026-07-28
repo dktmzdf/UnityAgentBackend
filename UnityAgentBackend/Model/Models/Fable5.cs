@@ -22,7 +22,7 @@ public class Fable5 : IModel
     public string Description => "가장 강력한 모델입니다. 사고가 항상 켜져 있고 비용이 2배입니다.";
     public int MaxOutputTokens => 128_000;//128,000
     //실제 컨텍스트는 1M까지 가능하나 비용 문제로 낮춰 구현
-    public int ContextWindow => 400_000;//200,000
+    public int ContextWindow => 400_000;//400,000
     //거절시 Opus 5로 재시도
     public string? FallbackModelId => Opus5.ModelId;
 }
