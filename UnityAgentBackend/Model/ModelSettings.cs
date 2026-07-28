@@ -62,7 +62,7 @@ public sealed class ModelSettings(ModelRegistry Registry)
             return new ThinkingConfigAdaptive { Display = Display.Summarized };
         }
         
-        return bThinkingEnabled ? new ThinkingConfigAdaptive() { Display = Display.Summarized } : new ThinkingConfigDisabled();
+        return bThinkingEnabled ? new ThinkingConfigAdaptive { Display = Display.Summarized } : new ThinkingConfigDisabled();
     }
 
     /// <summary>
