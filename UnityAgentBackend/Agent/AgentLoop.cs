@@ -137,10 +137,8 @@ public sealed class AgentLoop(PromptBuilder PromptBuilder, ToolExecutor ToolExec
                     // yield return new ChatEvent.System($"디버깅용. {Explanation} : {PromptBuilder.FallbackModel}");
                     
                     // 이미 한 번 폴백했으면 더 시도하지 않음
-                    if(IsFallback) yield break;
-                    
                     //FallbackModel이 존재하면 다시 시도함
-                    if (PromptBuilder.FallbackModel is null || PromptBuilder.FallbackBuild(Session) is null)
+                    if (IsFallback || PromptBuilder.FallbackModel is null || PromptBuilder.FallbackBuild(Session) is null)
                     {
                         yield return new ChatEvent.Done();
                         yield break;
