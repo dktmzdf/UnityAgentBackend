@@ -44,7 +44,7 @@ public sealed class ModelSettings(ModelRegistry Registry)
     public int ContextWindow => CurrentModel.ContextWindow;
     
     /// <summary>응답이 안전분류기에 걸려 거부 당했을 경우 실행할 낮은 모델입니다. null인 경우 실행하지 않습니다.</summary>
-    public string? FallbackModel => null;
+    public string? FallbackModel => CurrentModel.FallbackModelId;
 
     /// <summary>
     /// 현재 설정에 맞는 ThinkingConfigParam을 반환합니다.
@@ -62,7 +62,7 @@ public sealed class ModelSettings(ModelRegistry Registry)
             return new ThinkingConfigAdaptive { Display = Display.Summarized };
         }
         
-        return bThinkingEnabled ? new ThinkingConfigAdaptive() : new ThinkingConfigDisabled();
+        return bThinkingEnabled ? new ThinkingConfigAdaptive() { Display = Display.Summarized } : new ThinkingConfigDisabled();
     }
 
     /// <summary>

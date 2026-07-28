@@ -29,7 +29,7 @@ public sealed class ApiStreamSpan
         public sealed record EndSpan(AssistantSpan CompletedSpan) : Result;
         
         /// <summary>대화가 거절되었습니다.</summary>
-        public sealed record Refusal(AssistantSpan CompletedSpan, string? AgentName, string? Reason) : Result;
+        public sealed record Refusal(AssistantSpan CompletedSpan, string? RefusalCategory, string? Reason) : Result;
     }
     
     /// <summary>현재 진행 중인 블록의 종류와 상태입니다.</summary>
@@ -69,8 +69,11 @@ public sealed class ApiStreamSpan
 
     // ── 턴 완료 후 결과 ──
 
-    /// <summary>메시지 레벨 종료 사유입니다 (EndSpan, ToolUse, PauseTurn 등).</summary>
+    /// <summary>메시지 레벨 종료 사유입니다 (EndSpan, ToolUse, PauseTurn, Refusal 등).</summary>
     public StopReason? FinalStopReason;
+    
+    /// <summary>메시지 레벨 거절 사유입니다 (Refusal에서만 사용).</summary>
+    public RefusalStopDetails? RefusalStopDetails;
     
     /// <summary>완성된 어시스턴트 콘텐츠 블록 목록입니다 (텍스트, 사고, 도구 호출).</summary>
     /// /// 메세지는 여러개의 블록으로 구성되어있기때문에 원활하게 메세지를 사용하기 위해 모든 블록을 저장해놓음
@@ -134,7 +137,10 @@ public sealed class ApiStreamSpan
         {
             //종료이유를 따로저장
             FinalStopReason = Reason;
-            // MsgDelta.Delta.StopDetails
+            // if (MsgDelta.Delta.StopDetails is RefusalStopDetails)
+            // {
+            //     RefusalStopDetails? deltaStopDetails = MsgDelta.Delta.StopDetails;
+            // }
         }
 
         return null;
@@ -259,14 +265,11 @@ public sealed class ApiStreamSpan
         // 서버에 문제가 있었으므로 다시 실행
         if (FinalStopReason is StopReason.PauseTurn)
             return new Result.Continue(CompleteSpan);
-
+        
         if (FinalStopReason is StopReason.Refusal)
         {
-            //TODO Refusal 구현
-            Console.WriteLine("Refusal!!!!!");
-            return new Result.Refusal(CompleteSpan, "cyber", "테스트 강제 거절");
-            return new Result.Refusal(CompleteSpan, "cyber", "테스트 강제 거절");
-            
+            return new Result.Refusal(CompleteSpan, RefusalStopDetails?.Category?.ToString(), RefusalStopDetails?.Explanation);
+            // return new Result.Refusal(CompleteSpan, "cyber", "테스트 강제 거절");
         }
         
         return new Result.EndSpan(CompleteSpan);

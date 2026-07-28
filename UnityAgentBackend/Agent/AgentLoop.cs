@@ -32,12 +32,21 @@ public sealed class AgentLoop(PromptBuilder PromptBuilder, ToolExecutor ToolExec
         // 대화 히스토리에 사용자 입력 추가
         MessageSpan CurrentMessageSpan = Session.Conversation.AddMessageSpan(Input);
         
+        bool IsFallback = false;
+        
         // 에이전트 루프: 도구 실행이 필요하면 API를 반복 호출
         while (true)
         {
             // API 요청 파라미터 구성
-            MessageCreateParams Parameters = PromptBuilder.Build(Session);
-
+            MessageCreateParams? Parameters = IsFallback ? PromptBuilder.FallbackBuild(Session) : PromptBuilder.Build(Session);
+            
+            if (Parameters is null)
+            {
+                yield return new ChatEvent.System($"알 수 없는 이유로 메세지가 제대로 생성이 안됨");
+                yield return new ChatEvent.Done();
+                yield break;
+            }
+            
             // 스트리밍 응답 수신 및 출력
             ApiStreamSpan ApiStreamSpan = new ApiStreamSpan();
             //UI에 조금씩 조금씩 보이는 방식으로 할려고 CreateStreaming방식을 취함
@@ -121,23 +130,27 @@ public sealed class AgentLoop(PromptBuilder PromptBuilder, ToolExecutor ToolExec
                 }
                 
                 // 대화가 안전 분류기에 걸려 거부당함 낮은 모델로 fallback 실행
-                // case ApiStreamSpan.Result.Refusal { Category: var Category, Explanation: var Explanation }:
-                // {
-                //     // 거절된 Span은 히스토리에 넣지 않습니다. content가 비었거나 부분이라
-                //     // 다음 턴에 그대로 보내면 빈 assistant 메시지로 400이 납니다.
-                //
-                //     // 이미 한 번 폴백했으면 더 시도하지 않습니다.
-                //     if (FallbackModel is not null || Session.ModelSettings.FallbackModelId is not { } Next)
-                //     {
-                //         yield return new ChatEvent.System($"요청이 거절되었습니다. {Explanation ?? Category ?? "사유 미상"}");
-                //         yield return new ChatEvent.Done();
-                //         yield break;
-                //     }
-                //
-                //     FallbackModel = Next;
-                //     yield return new ChatEvent.System($"요청이 거절되어 {Next}로 다시 시도합니다.");
-                //     break;  // while 루프 계속 → 다음 CreateStreaming이 폴백 모델로 나갑니다
-                // }
+                // 거절된 Span은 히스토리에 넣지 않음. content가 비어있거나 부분이라서 그대로 보내면 빈 assistant 메시지로 400이 나옴
+                case ApiStreamSpan.Result.Refusal { CompletedSpan: { } AssistantSpan, RefusalCategory: var Category, Reason: var Explanation }:
+                {
+                    yield return new ChatEvent.System($"요청이 거절되었습니다. {Category}");
+                    // yield return new ChatEvent.System($"디버깅용. {Explanation} : {PromptBuilder.FallbackModel}");
+                    
+                    // 이미 한 번 폴백했으면 더 시도하지 않음
+                    if(IsFallback) yield break;
+                    
+                    //FallbackModel이 존재하면 다시 시도함
+                    if (PromptBuilder.FallbackModel is null || PromptBuilder.FallbackBuild(Session) is null)
+                    {
+                        yield return new ChatEvent.Done();
+                        yield break;
+                    }
+                    
+                    IsFallback = true;
+                    
+                    yield return new ChatEvent.System($"요청이 거절되어 {PromptBuilder.FallbackModel}로 다시 시도합니다.");
+                    break;  // while 루프 계속 → 다음 CreateStreaming이 폴백 모델로 나갑니다
+                }
 
             }
         }

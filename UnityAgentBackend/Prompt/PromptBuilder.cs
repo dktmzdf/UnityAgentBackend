@@ -66,7 +66,7 @@ public sealed class PromptBuilder(ToolRegistry ToolRegistry, ModelSettings Model
       {
         IModel? FallbackModel = ModelRegistry.FindById(ModelSettings.FallbackModel);
 
-        if (FallbackModel == null)
+        if (FallbackModel != null)
         {
           return new MessageCreateParams
           {
