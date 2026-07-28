@@ -106,6 +106,7 @@ public sealed class AgentRunner(AgentSession Session, IHostApplicationLifetime L
                     await DispatchEventAsync(Evt);
                 }
             }
+            //취소됨
             catch (OperationCanceledException)
             {
                 // 사용자가 정지를 누른 정상 경로입니다. 에러가 아니므로 별도로 처리합니다.
