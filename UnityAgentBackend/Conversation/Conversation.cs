@@ -181,6 +181,10 @@ public class Conversation
         //    짝을 맞추는 행위 자체가 이 위반을 만듭니다. 그래서 두 단계가 세트입니다.
         //    AssistantSpans가 비었으면 마지막이 UserInput, ToolExecutions가 있으면 마지막이 tool_result입니다.
         // 잘모르겠어서 AI 사용
+        // 음 여기들어왔을때는 User메세지를 보내자마자 취소되어서 MessageSpan에 User메세지만 남아있을때임
+        // LLM이랑 대화할때는 LLM이 이전기억이 없으므로 이전 메세지를 요약해서 보내는데 문제는 User메세지가 연속으로 있을때임
+        // 알다시피 클로드 코드 정책상 User메세지를 연속으로 보낼경우 응답 거부로 400이 날라옴
+        // 따라서 User가 연속으로 되어있을경우 AssistantSpans를 붙여줌
         bool bEndsWithUser = Span.AssistantSpans.Count == 0
                              || Span.AssistantSpans[^1].ToolExecutions.Count > 0;
 
