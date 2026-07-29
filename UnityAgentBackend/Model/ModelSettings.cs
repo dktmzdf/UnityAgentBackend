@@ -46,25 +46,26 @@ public sealed class ModelSettings(ModelRegistry Registry)
     /// <summary>응답이 안전분류기에 걸려 거부 당했을 경우 실행할 낮은 모델입니다. null인 경우 실행하지 않습니다.</summary>
     public string? FallbackModel => CurrentModel.FallbackModelId;
 
-    /// <summary>
-    /// 현재 설정에 맞는 ThinkingConfigParam을 반환합니다.
-    /// </summary>
+    /// <summary>현재 모델이 확장된 사고를 지원하는지 여부입니다.</summary>
+    public bool bSupportsThinking => CurrentModel.SupportThinking != SupportThinking.ForceNotSupport;
+
+    public bool bCanDisableThinking => CurrentModel.SupportThinking == SupportThinking.Support;
+
     public ThinkingConfigParam GetThinking(string ModelId)
     {
-        if (ModelId == Haiku45.ModelId)
-        {
-            return new ThinkingConfigDisabled();
-        }
-        //Fable5 에선 무조건 켜야됨
-        //Display는 https://platform.claude.com/docs/ko/build-with-claude/thinking#thinking-output-on-claude-fable-5-and-claude-mythos-5 참조
-        if (ModelId == Fable5.ModelId)
-        { 
-            return new ThinkingConfigAdaptive { Display = Display.Summarized };
-        }
+        IModel? Model = Registry.FindById(ModelId);
         
-        return bThinkingEnabled ? new ThinkingConfigAdaptive { Display = Display.Summarized } : new ThinkingConfigDisabled();
+        return Model.SupportThinking switch
+        {
+            // 지원하지 않으면 설정과 무관하게 끕니다.
+            SupportThinking.ForceNotSupport => new ThinkingConfigDisabled(),
+            // 끌 수 있는 모델만 토글을 따릅니다.
+            SupportThinking.Support when !bThinkingEnabled => new ThinkingConfigDisabled(),
+            // ForceSupport(Fable 5)는 끄면 400이라 항상 켭니다.
+            _ => new ThinkingConfigAdaptive { Display = Display.Summarized }
+        };
     }
-
+    
     /// <summary>
     /// 현재 설정에 맞는 Effort의 OutputConfig를 반환합니다.
     /// </summary>

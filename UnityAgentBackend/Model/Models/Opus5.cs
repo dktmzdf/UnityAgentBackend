@@ -15,4 +15,5 @@ public class Opus5 : IModel
     public int MaxOutputTokens => 128_000;
     //실제로는 1M까지 가능하나 비용 문제로 낮춰 구현
     public int ContextWindow => 200_000;
+    public SupportThinking SupportThinking => SupportThinking.Support;
 }

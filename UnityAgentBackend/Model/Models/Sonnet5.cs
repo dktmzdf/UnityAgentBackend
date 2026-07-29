@@ -14,4 +14,5 @@ public class Sonnet5 : IModel
     public string Description => "속도와 지능의 최적 균형을 갖춘 모델입니다.";
     public int MaxOutputTokens => 128_000;
     public int ContextWindow => 200_000;
+    public SupportThinking SupportThinking => SupportThinking.Support;
 }

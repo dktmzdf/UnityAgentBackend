@@ -23,6 +23,7 @@ public class Fable5 : IModel
     public int MaxOutputTokens => 128_000;//128,000
     //실제 컨텍스트는 1M까지 가능하나 비용 문제로 낮춰 구현
     public int ContextWindow => 400_000;//400,000
+    public SupportThinking SupportThinking => SupportThinking.ForceSupport;
     //거절시 Opus 5로 재시도
     public string? FallbackModelId => Opus5.ModelId;
 }

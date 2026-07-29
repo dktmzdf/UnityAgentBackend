@@ -14,4 +14,5 @@ public sealed class Sonnet46 : IModel
     public string Description => "구버전 Sonnet 모델입니다.";
     public int MaxOutputTokens => 64_000;
     public int ContextWindow => 200_000;
+    public SupportThinking SupportThinking => SupportThinking.Support;
 }

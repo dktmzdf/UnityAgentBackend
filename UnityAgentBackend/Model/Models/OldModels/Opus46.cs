@@ -15,4 +15,5 @@ public sealed class Opus46 : IModel
     public int MaxOutputTokens => 128_000;
     //1000만큼 쓸려면 돈 엄청써야됨;;
     public int ContextWindow => 200_000;
+    public SupportThinking SupportThinking => SupportThinking.Support;
 }

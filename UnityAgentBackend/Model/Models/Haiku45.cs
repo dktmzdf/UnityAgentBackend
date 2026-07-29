@@ -14,4 +14,5 @@ public sealed class Haiku45 : IModel
     public string Description => "최전선급 지능을 갖춘 가장 빠른 모델입니다.";
     public int MaxOutputTokens => 64_000;
     public int ContextWindow => 200_000;
+    public SupportThinking SupportThinking => SupportThinking.ForceNotSupport;
 }
