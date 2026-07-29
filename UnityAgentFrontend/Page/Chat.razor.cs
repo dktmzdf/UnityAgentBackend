@@ -55,27 +55,22 @@ public partial class Chat : IAsyncDisposable
     {
         //왜 이걸안하면 UI를 안띄워주는거지?....
         if (Evt is ChatEvent.ToolPermissionRequest Req)
+        {
             PendingPermission = Req;
+        }
         else
+        {
+            // 턴이 끝나면 답을 못 받은 권한 요청은 의미가 없습니다.
+            // 안 지우면 취소했을 때 다이얼로그가 화면에 계속 남습니다.
+            if (Evt is ChatEvent.Done)
+                PendingPermission = null;
+
             AgentRunner.Store.Process(Evt);
-        
+        }
+
         // 변경된 상태를 Blazor에 렌더링 요청
         StateHasChanged();
     });
-    
-    /// <summary>
-    /// 정지 버튼을 눌렀을 때 호출됩니다.
-    ///
-    /// 아직 실제 중단은 하지 않습니다 — 뇌에 턴 취소 수단이 없기 때문입니다
-    /// (AgentRunner.DrainQueue가 Session.ProcessMessage를 CancellationToken 없이 돌립니다).
-    ///   AgentRunner.CancelCurrentTurn()을 호출합니다. 취소 후에는 대화 히스토리 정리가
-    ///   함께 필요합니다(tool_use에 짝 없는 tool_result / assistant 없는 user 턴).
-    /// </summary>
-    private void HandleStop()
-    {
-        // 의도적 빈 구현입니다. UI 배선만 먼저 해두고 동작은 백엔드 작업에서 연결합니다.
-        AgentRunner.CancelCurrentTurn();
-    }
 
     /// <summary>권한 다이얼로그에서 사용자가 결정했을 때 호출됩니다.</summary>
     /// 권한 다이얼로그는 사용자가 선택하면 사라져야해서 따로 구현해됨

@@ -38,7 +38,7 @@ public sealed class AgentLoop(PromptBuilder PromptBuilder, ToolExecutor ToolExec
         while (true)
         {
             // API 요청 파라미터 구성
-            MessageCreateParams? Parameters = IsFallback ? PromptBuilder.FallbackBuild(Session) : PromptBuilder.Build(Session);
+            MessageCreateParams? Parameters = PromptBuilder.Build(Session, IsFallback ? PromptBuilder.FallbackModel : null);
             
             if (Parameters is null)
             {
@@ -131,14 +131,14 @@ public sealed class AgentLoop(PromptBuilder PromptBuilder, ToolExecutor ToolExec
                 
                 // 대화가 안전 분류기에 걸려 거부당함 낮은 모델로 fallback 실행
                 // 거절된 Span은 히스토리에 넣지 않음. content가 비어있거나 부분이라서 그대로 보내면 빈 assistant 메시지로 400이 나옴
-                case ApiStreamSpan.Result.Refusal { CompletedSpan: { } AssistantSpan, RefusalCategory: var Category, Reason: var Explanation }:
+                case ApiStreamSpan.Result.Refusal { RefusalCategory: var Category, Reason: var Explanation }:
                 {
                     yield return new ChatEvent.System($"요청이 거절되었습니다. {Category}");
                     // yield return new ChatEvent.System($"디버깅용. {Explanation} : {PromptBuilder.FallbackModel}");
                     
                     // 이미 한 번 폴백했으면 더 시도하지 않음
                     //FallbackModel이 존재하면 다시 시도함
-                    if (IsFallback || PromptBuilder.FallbackModel is null || PromptBuilder.FallbackBuild(Session) is null)
+                    if (IsFallback || PromptBuilder.FallbackModel is null)
                     {
                         yield return new ChatEvent.Done();
                         yield break;
@@ -149,7 +149,6 @@ public sealed class AgentLoop(PromptBuilder PromptBuilder, ToolExecutor ToolExec
                     yield return new ChatEvent.Fallback($"요청이 거절되어 {PromptBuilder.FallbackModel}로 다시 시도합니다.");
                     break;  // while 루프 계속 → 다음 CreateStreaming이 폴백 모델로 나갑니다
                 }
-
             }
         }
     }

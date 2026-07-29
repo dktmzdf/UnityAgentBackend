@@ -110,6 +110,7 @@ public sealed class AgentRunner(AgentSession Session, IHostApplicationLifetime L
             catch (OperationCanceledException)
             {
                 // 사용자가 정지를 누른 정상 경로입니다. 에러가 아니므로 별도로 처리합니다.
+                Session.Conversation.CancelSpan();
                 await DispatchEventAsync(new ChatEvent.System("중단됨"));
                 await DispatchEventAsync(new ChatEvent.Done());
             }

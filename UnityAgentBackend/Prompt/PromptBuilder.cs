@@ -41,54 +41,43 @@ public sealed class PromptBuilder(ToolRegistry ToolRegistry, ModelSettings Model
 
     /// <summary>
     /// Claude API 호출 파라미터를 생성합니다.
+    ///
+    /// ModelOverride를 주면 현재 선택된 모델 대신 그 모델로 만듭니다.
+    /// 응답이 안전분류기에 걸려 거절당했을 때 낮은 모델로 재시도하는 용도입니다.
+    /// 오버라이드 모델이 레지스트리에 없으면 null을 반환합니다.
     /// </summary>
-    public MessageCreateParams Build(AgentSession Session) => new()
+    public MessageCreateParams? Build(AgentSession Session, string? ModelOverride = null)
     {
-      Model = ModelSettings.Model,
-      MaxTokens = ModelSettings.MaxTokens,
-      CacheControl = new CacheControlEphemeral(),
-      //시스템 메세지코드
-      System = new List<TextBlockParam> { new() { Text = BuildSystemPrompt(Session) } },
-      //세션에서 메세지를 게속 만들어짐
-      //방금 사용자가 물어본 내용까지 포함되어 있음
-      Messages = Session.Conversation.ToAnthropicMessages(),
-      Tools = ToolRegistry.GetAllSchemas().Select(S => (ToolUnion)S).ToList(),
-      //Thinking을 설정안해주면 Thinking이 안옴
-      Thinking = ModelSettings.GetThinking(ModelSettings.Model),
-      OutputConfig = ModelSettings.Model != Haiku45.ModelId ? ModelSettings.GetEffort() : null
-      
-    };
+      string TargetId = ModelOverride ?? ModelSettings.Model;
+      int MaxTokens = ModelSettings.MaxTokens;
 
-    //응답이 안전분류기에 걸려 거부당헀을때를 대비해 만드는 모델빌드
-    public MessageCreateParams? FallbackBuild(AgentSession Session)
-    {
-      if (ModelSettings.FallbackModel != null)
+      // 오버라이드 모델의 출력 한도는 현재 설정이 아니라 레지스트리에서 찾아야 합니다.
+      if (ModelOverride is not null)
       {
-        IModel? FallbackModel = ModelRegistry.FindById(ModelSettings.FallbackModel);
+        if (ModelRegistry.FindById(ModelOverride) is not { } Found)
+          return null;
 
-        if (FallbackModel != null)
-        {
-          return new MessageCreateParams
-          {
-            Model = ModelSettings.FallbackModel,
-            MaxTokens = FallbackModel.MaxOutputTokens,
-            CacheControl = new CacheControlEphemeral(),
-            //시스템 메세지코드
-            System = new List<TextBlockParam> {new() {Text = BuildSystemPrompt(Session)}},
-            //세션에서 메세지를 게속 만들어짐
-            //방금 사용자가 물어본 내용까지 포함되어 있음
-            Messages = Session.Conversation.ToAnthropicMessages(),
-            Tools = ToolRegistry.GetAllSchemas().Select(S => (ToolUnion) S).ToList(),
-            //Thinking을 설정안해주면 Thinking이 안옴
-            Thinking = ModelSettings.GetThinking(ModelSettings.FallbackModel),
-            OutputConfig = ModelSettings.FallbackModel != Haiku45.ModelId ? ModelSettings.GetEffort() : null
-          };
-        }
+        MaxTokens = Found.MaxOutputTokens;
       }
 
-      return null;
+      return new MessageCreateParams
+      {
+        Model = TargetId,
+        MaxTokens = MaxTokens,
+        CacheControl = new CacheControlEphemeral(),
+        //시스템 메세지코드
+        System = new List<TextBlockParam> { new() { Text = BuildSystemPrompt(Session) } },
+        //세션에서 메세지를 게속 만들어짐
+        //방금 사용자가 물어본 내용까지 포함되어 있음
+        Messages = Session.Conversation.ToAnthropicMessages(),
+        Tools = ToolRegistry.GetAllSchemas().Select(S => (ToolUnion)S).ToList(),
+        //Thinking을 설정안해주면 Thinking이 안옴
+        Thinking = ModelSettings.GetThinking(TargetId),
+        OutputConfig = TargetId != Haiku45.ModelId ? ModelSettings.GetEffort() : null
+      };
     }
-    
+
+    /// <summary>거절 시 대신 시도할 모델 ID입니다. AgentLoop이 안내 메시지에 씁니다.</summary>
     public string? FallbackModel => ModelSettings.FallbackModel;
     
     // ── 시스템 프롬프트 구성 ──

@@ -145,6 +145,53 @@ public class Conversation
     {
         MessageSpans.Clear();
     }
+
+    /// <summary>
+    /// 도구 사용사용중 취소 되었을때 문제가 생기는 지점을 해결하는 함수
+    /// 스트리밍 중 / 권한 대기 중 / 도구 실행 중 등등의 상황에서 ID를 받던 도중 취소되거나 User로 끝나버릴때 대화가 진행이 안되기에
+    /// MessageSpan를 수정(400에러 수정)
+    /// </summary>
+    public void CancelSpan()
+    {
+        //아무것도 없는데 할 필요는 없음
+        if(MessageSpans.Count == 0)
+            return;
+        
+        MessageSpan Span = MessageSpans[^1];
+        // 결과가 없는 tool_use마다 중단시 수정
+        // ID를 받을려는 도중 터짐
+        foreach (AssistantSpan AssistantSpan in Span.AssistantSpans)
+        {
+            HashSet<string> Paired = AssistantSpan.ToolExecutions.Select(E => E.ToolUseId).ToHashSet();
+
+            foreach (Block.ToolUse ToolUse in AssistantSpan.AssistantBlocks.OfType<Block.ToolUse>())
+            {
+                // Add가 false면 이미 결과가 있는거
+                if (!Paired.Add(ToolUse.Id))
+                    continue;
+                
+                // 문구가 영어인 건 모델이 읽는 컨텍스트라 시스템 프롬프트와 언어를 맞추기 위함입니다.
+                AssistantSpan.ToolExecutions.Add(new AssistantSpan.ToolExecution(
+                    ToolUse.Id, ToolUse.Name, "Tool execution was cancelled by the user.", bIsError: true));
+            }
+        }
+
+        //   user로 끝나면 다음 턴의 user 메시지와 연속되어 400입니다.
+        //    1번이 tool_result를 채우면 ConvertToolResults가 Role.User를 뱉으므로,
+        //    짝을 맞추는 행위 자체가 이 위반을 만듭니다. 그래서 두 단계가 세트입니다.
+        //    AssistantSpans가 비었으면 마지막이 UserInput, ToolExecutions가 있으면 마지막이 tool_result입니다.
+        // 잘모르겠어서 AI 사용
+        bool bEndsWithUser = Span.AssistantSpans.Count == 0
+                             || Span.AssistantSpans[^1].ToolExecutions.Count > 0;
+
+        if (bEndsWithUser)
+        {
+            Span.AssistantSpans.Add(new AssistantSpan
+            {
+                AssistantBlocks = [new Block.Text("[Request cancelled by the user.]")]
+            });
+        }
+    }
     
     /// <summary>
     /// 대화 히스토리를 요약 텍스트로 교체합니다.
