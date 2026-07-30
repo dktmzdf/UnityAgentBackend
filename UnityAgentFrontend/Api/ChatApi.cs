@@ -12,12 +12,13 @@ namespace UnityAgentFrontend.Api;
 /// <summary>
 /// 유니티 에디터 채팅 창이 붙는 HTTP API입니다.
 ///
-/// Blazor UI와 똑같은 AgentRunner를 공유합니다 — 뇌(Backend)는 한 줄도 건드리지 않고
-/// 껍데기만 유니티로 바꾸는 것이 목적이기 때문입니다.
+/// Blazor UI와 똑같은 AgentRunner를 공유합니다
 ///
 /// AgentRunner.OnChatEvent는 멀티캐스트가 아닌 단일 델리게이트라, SSE가 연결되면
-/// Blazor 페이지의 구독을 덮어씁니다. 즉 <b>둘 중 하나만</b> 써야 합니다.
+/// Blazor 페이지의 요청을 덮어씌움. 따라서 둘을 동시에 쓸수없다
 /// (로컬 에디터 도구라 동시 사용 시나리오가 없어 이대로 둡니다.)
+///
+/// AI가 대부분을 작성하였다.
 /// </summary>
 public static class ChatApi
 {
@@ -42,6 +43,23 @@ public static class ChatApi
                 return Results.BadRequest(new { error = "text is empty" });
 
             await Runner.EnqueueMessage(new UserInput(Req.Text));
+            return Results.Ok(new { ok = true });
+        });
+
+        // ── 턴 중단 ──
+        // [유니티 작업] 유니티 채팅창의 정지 버튼이 부른다.
+        //
+        // 이게 없으면 정지가 UI에서만 돈다 — 화면은 멈춘 것처럼 보이는데 뇌는 계속 토큰을 쓴다.
+        // AgentRunner.CancelCurrentTurn()이 Cts를 취소하면 AgentRunner의
+        // catch(OperationCanceledException)이 Conversation.CancelSpan()을 불러
+        // 히스토리를 봉합하므로(결과 없는 tool_use 채우기 + 역할 교대 복구),
+        // 중단 직후에 다음 메시지를 보내도 400이 나지 않는다.
+        //
+        // 돌릴 턴이 없을 때 불려도 무해하도록 항상 ok를 준다 — UI가 상태를 정확히 알기 어렵고,
+        // 늦게 눌린 정지 때문에 에러 배너가 뜨는 게 더 나쁘다.
+        App.MapPost("/api/cancel", (AgentRunner Runner) =>
+        {
+            Runner.CancelCurrentTurn();
             return Results.Ok(new { ok = true });
         });
 

@@ -36,7 +36,9 @@
                     <!-- 하단바 좌측 -->
                     <div class="flex items-center gap-2 pointer-events-auto">
                         <!-- 모델 선택 -->
-                        <ModelSelector />
+                        <!-- 모델이 바뀌면 형제인 ThinkingToggle의 잠금·표시도 따라와야 합니다.
+                             ThinkingToggle은 파라미터가 없어 부모 재렌더로는 안 깨어나므로 직접 부릅니다. -->
+                        <ModelSelector OnChanged="() => ThinkingToggleRef?.Refresh()" />
 
                         <!-- 이미지 첨부 -->
                         <ImagePicker @ref="ImagePickerRef" OnChanged="() => StateHasChanged()" />
@@ -50,7 +52,7 @@
                         
                         <!-- Thinking 선택 -->
                         <div class="flex items-center gap-3 bg-[#1a1a1a] px-2 py-1 rounded-sm border border-[#333]">
-                            <ThinkingToggle/>
+                            <ThinkingToggle @ref="ThinkingToggleRef" />
                             <div class="h-3 w-px bg-[#333]"></div>
                             <EffortSelector />
                         </div>
